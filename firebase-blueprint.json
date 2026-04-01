@@ -1,0 +1,58 @@
+{
+  "entities": {
+    "Spectrum": {
+      "title": "Spectrum",
+      "description": "Radiometric spectrum data and metadata",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Name of the measurement" },
+        "date": { "type": "string", "format": "date-time", "description": "Measurement date" },
+        "detector": { "type": "string", "description": "Detector used" },
+        "liveTime": { "type": "number", "description": "Live time in seconds" },
+        "realTime": { "type": "number", "description": "Real time in seconds" },
+        "channels": { "type": "array", "items": { "type": "number" }, "description": "Counts per channel" },
+        "energyCalibration": { "type": "object", "properties": { "a": { "type": "number" }, "b": { "type": "number" }, "c": { "type": "number" } } },
+        "fwhmCalibration": { "type": "object", "properties": { "a": { "type": "number" }, "b": { "type": "number" } } },
+        "efficiencyCalibration": { "type": "array", "items": { "type": "object", "properties": { "energy": { "type": "number" }, "efficiency": { "type": "number" } } } }
+      },
+      "required": ["name", "date", "channels"]
+    },
+    "Isotope": {
+      "title": "Isotope",
+      "description": "Isotope library entry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Isotope name (e.g., Cs-137)" },
+        "halfLife": { "type": "number", "description": "Half-life in seconds" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "energy": { "type": "number", "description": "Gamma energy in keV" },
+              "intensity": { "type": "number", "description": "Emission probability (0-1)" }
+            }
+          }
+        }
+      },
+      "required": ["name", "halfLife", "lines"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Generated analysis report",
+      "type": "object",
+      "properties": {
+        "spectrumId": { "type": "string", "description": "ID of the analyzed spectrum" },
+        "date": { "type": "string", "format": "date-time", "description": "Report generation date" },
+        "content": { "type": "string", "description": "Markdown/LaTeX content of the report" },
+        "results": { "type": "array", "items": { "type": "object" }, "description": "Calculated activities" }
+      },
+      "required": ["spectrumId", "date", "content"]
+    }
+  },
+  "firestore": {
+    "/spectrums": { "schema": "Spectrum", "description": "Collection of measured spectrums" },
+    "/isotopes": { "schema": "Isotope", "description": "Collection of isotopes for identification" },
+    "/reports": { "schema": "Report", "description": "Collection of generated reports" }
+  }
+}

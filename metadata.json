@@ -1,0 +1,5 @@
+{
+  "name": "RadSpectra Pro",
+  "description": "Advanced radiometric spectroscopy analysis platform for CNF file processing, peak identification, and radioactivity calculations.",
+  "requestFramePermissions": []
+}

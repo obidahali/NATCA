@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         (request.auth.token.email == "OBIDAH814@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // ===============================================================
+    // Data Validation
+    // ===============================================================
+    function isValidSpectrum(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.channels is list && data.channels.size() <= 16384 &&
+             data.date is string;
+    }
+
+    function isValidIsotope(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 50 &&
+             data.halfLife is number && data.halfLife > 0 &&
+             data.lines is list;
+    }
+
+    function isValidReport(data) {
+      return data.spectrumId is string &&
+             data.content is string && data.content.size() < 100000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /spectrums/{spectrumId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /isotopes/{isotopeId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated(); // In a real app, maybe only admin
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+  }
+}
